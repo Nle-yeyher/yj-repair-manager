@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>YJ Repair Manager</title>
+
+  <!-- Estilos generales -->
+  <link rel="stylesheet" href="estilos.css">
+
+  <!-- Iconos -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+
+  <!-- Gráficas (solo se usará en Dashboard, pero se deja disponible) -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+
+  <div class="contenedor-app">
+
+    <!-- ===== SIDEBAR ===== -->
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-logo">YJ <span>Repair</span> Manager</div>
+
+      <ul class="sidebar-nav">
+        <li><a href="dashboard.html" class="activo"><i class="fa-solid fa-gauge"></i> Dashboard</a></li>
+        <li><a href="clientes.html"><i class="fa-solid fa-users"></i> Clientes</a></li>
+        <li><a href="reparaciones.html"><i class="fa-solid fa-screwdriver-wrench"></i> Reparaciones</a></li>
+        <li><a href="servicios.html"><i class="fa-solid fa-list-check"></i> Catálogo de Servicios</a></li>
+        <li><a href="facturacion.html"><i class="fa-solid fa-file-invoice-dollar"></i> Facturación y Pagos</a></li>
+        <li><a href="reportes.html"><i class="fa-solid fa-chart-column"></i> Reportes</a></li>
+        <li><a href="configuracion.html"><i class="fa-solid fa-gear"></i> Configuración</a></li>
+      </ul>
+
+      <div class="sidebar-footer">
+        <a href="#" id="btnCerrarSesion"><i class="fa-solid fa-right-from-bracket"></i> Cerrar sesión</a>
+      </div>
+    </aside>
+
+    <!-- ===== CONTENIDO PRINCIPAL ===== -->
+    <div class="contenido-principal">
+
+      <header class="encabezado">
+        <div style="display:flex; align-items:center; gap:14px;">
+          <button class="btn-menu-movil" id="btnMenuMovil"><i class="fa-solid fa-bars"></i></button>
+          <h1>Dashboard</h1>
+        </div>
+
+        <div class="usuario-actual">
+          <span id="nombreUsuarioActual">Cargando...</span>
+          <span class="rol-badge" id="rolUsuarioActual">--</span>
+        </div>
+      </header>
+
+      <main class="area-contenido" id="areaContenido">
+        <!-- Cada módulo (dashboard, clientes, reparaciones, etc.)
+             inyectará aquí su propio contenido en la Fase 3 -->
+      </main>
+
+      <footer class="pie-pagina">
+        YJ Repair Manager &copy; 2026
+      </footer>
+
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>

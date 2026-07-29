@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dashboard - YJ Repair Manager</title>
+  <link rel="stylesheet" href="estilos.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    .tarjetas-stats {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 20px;
+      margin-bottom: 24px;
+    }
+    .tarjeta-stat {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+    .tarjeta-stat .icono {
+      width: 52px;
+      height: 52px;
+      border-radius: var(--radio);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 22px;
+      color: var(--blanco);
+      flex-shrink: 0;
+    }
+    .tarjeta-stat .icono.azul { background: var(--azul-principal); }
+    .tarjeta-stat .icono.verde { background: var(--exito); }
+    .tarjeta-stat .icono.morado { background: #7C3AED; }
+    .tarjeta-stat .valor { font-size: 24px; font-weight: 700; color: var(--texto); }
+    .tarjeta-stat .etiqueta { font-size: 13px; color: var(--texto-suave); }
+    .contenedor-grafica { height: 340px; }
+  </style>
+</head>
+<body>
+
+  <div class="contenedor-app">
+
+    <!-- ===== SIDEBAR ===== -->
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-logo">YJ <span>Repair</span> Manager</div>
+
+      <ul class="sidebar-nav">
+        <li><a href="dashboard.html" class="activo"><i class="fa-solid fa-gauge"></i> Dashboard</a></li>
+        <li><a href="clientes.html"><i class="fa-solid fa-users"></i> Clientes</a></li>
+        <li><a href="reparaciones.html"><i class="fa-solid fa-screwdriver-wrench"></i> Reparaciones</a></li>
+        <li><a href="servicios.html"><i class="fa-solid fa-list-check"></i> Catálogo de Servicios</a></li>
+        <li><a href="facturacion.html"><i class="fa-solid fa-file-invoice-dollar"></i> Facturación y Pagos</a></li>
+        <li class="solo-admin"><a href="reportes.html"><i class="fa-solid fa-chart-column"></i> Reportes</a></li>
+        <li class="solo-admin"><a href="configuracion.html"><i class="fa-solid fa-gear"></i> Configuración</a></li>
+      <li class="solo-admin"><a href="empleados.html"><i class="fa-solid fa-user-gear"></i> Empleados</a></li>
+      <li class="solo-admin"><a href="accesos.html"><i class="fa-solid fa-right-to-bracket"></i> Accesos</a></li>
+
+      </ul>
+      <div class="sidebar-footer">
+        <a href="#" id="btnCerrarSesion"><i class="fa-solid fa-right-from-bracket"></i> Cerrar sesión</a>
+      </div>
+    </aside>
+
+    <!-- ===== CONTENIDO PRINCIPAL ===== -->
+    <div class="contenido-principal">
+
+      <header class="encabezado">
+        <div style="display:flex; align-items:center; gap:14px;">
+          <button class="btn-menu-movil" id="btnMenuMovil"><i class="fa-solid fa-bars"></i></button>
+          <h1>Dashboard</h1>
+        </div>
+
+        <div class="usuario-actual">
+          <span id="nombreUsuarioActual">Cargando...</span>
+          <span class="rol-badge" id="rolUsuarioActual">--</span>
+        </div>
+      </header>
+
+      <main class="area-contenido">
+
+        <div class="tarjetas-stats">
+          <div class="tarjeta tarjeta-stat">
+            <div class="icono azul"><i class="fa-solid fa-screwdriver-wrench"></i></div>
+            <div>
+              <div class="valor" id="statEnReparacion">--</div>
+              <div class="etiqueta">Equipos en reparación</div>
+            </div>
+          </div>
+
+          <div class="tarjeta tarjeta-stat">
+            <div class="icono verde"><i class="fa-solid fa-circle-check"></i></div>
+            <div>
+              <div class="valor" id="statEntregados">--</div>
+              <div class="etiqueta">Entregados este mes</div>
+            </div>
+          </div>
+
+          <div class="tarjeta tarjeta-stat">
+            <div class="icono morado"><i class="fa-solid fa-sack-dollar"></i></div>
+            <div>
+              <div class="valor" id="statDineroMes">--</div>
+              <div class="etiqueta">Ingresos del mes</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="tarjeta">
+          <h2 style="font-size:16px; color:var(--azul-oscuro); margin-bottom:16px;">Servicios más vendidos</h2>
+          <div class="contenedor-grafica">
+            <canvas id="graficaServicios"></canvas>
+          </div>
+        </div>
+
+      </main>
+
+      <footer class="pie-pagina">
+        YJ Repair Manager &copy; 2026
+      </footer>
+
+    </div>
+  </div>
+
+  <script src="sesion.js"></script>
+  <script src="script.js"></script>
+  <script src="dashboard.js"></script>
+</body>
+</html>

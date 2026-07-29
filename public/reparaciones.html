@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Reparaciones - YJ Repair Manager</title>
+<link rel="stylesheet" href="estilos.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+</head>
+<body>
+<div class="contenedor-app">
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-logo">YJ <span>Repair</span> Manager</div>
+    <ul class="sidebar-nav">
+      <li><a href="dashboard.html"><i class="fa-solid fa-gauge"></i> Dashboard</a></li>
+      <li><a href="clientes.html"><i class="fa-solid fa-users"></i> Clientes</a></li>
+      <li><a href="reparaciones.html" class="activo"><i class="fa-solid fa-screwdriver-wrench"></i> Reparaciones</a></li>
+      <li><a href="servicios.html"><i class="fa-solid fa-list-check"></i> Catálogo de Servicios</a></li>
+      <li><a href="facturacion.html"><i class="fa-solid fa-file-invoice-dollar"></i> Facturación y Pagos</a></li>
+      <li class="solo-admin"><a href="reportes.html"><i class="fa-solid fa-chart-column"></i> Reportes</a></li>
+      <li class="solo-admin"><a href="configuracion.html"><i class="fa-solid fa-gear"></i> Configuración</a></li>
+    <li class="solo-admin"><a href="empleados.html"><i class="fa-solid fa-user-gear"></i> Empleados</a></li>
+      <li class="solo-admin"><a href="accesos.html"><i class="fa-solid fa-right-to-bracket"></i> Accesos</a></li>
+
+    </ul>
+    <div class="sidebar-footer"><a href="#" id="btnCerrarSesion"><i class="fa-solid fa-right-from-bracket"></i> Cerrar sesión</a></div>
+  </aside>
+
+  <div class="contenido-principal">
+    <header class="encabezado">
+      <div style="display:flex; align-items:center; gap:14px;">
+        <button class="btn-menu-movil" id="btnMenuMovil"><i class="fa-solid fa-bars"></i></button>
+        <h1>Reparaciones</h1>
+      </div>
+      <div class="usuario-actual">
+        <span id="nombreUsuarioActual">Cargando...</span>
+        <span class="rol-badge" id="rolUsuarioActual">--</span>
+      </div>
+    </header>
+
+    <main class="area-contenido">
+      <div class="tarjeta" style="margin-bottom:20px; display:flex; gap:12px; flex-wrap:wrap; align-items:center;">
+        <input type="text" id="inputBuscarRep" placeholder="Buscar por N° orden, cliente o cédula..." style="flex:1; min-width:220px; padding:10px 12px; border:1px solid var(--borde); border-radius:8px;">
+        <select id="filtroEstado" style="padding:10px 12px; border:1px solid var(--borde); border-radius:8px;">
+          <option value="">Todos los estados</option>
+          <option>Recibido</option>
+          <option>En diagnóstico</option>
+          <option>En reparación</option>
+          <option>Esperando aprobación</option>
+          <option>Reparado</option>
+          <option>Entregado</option>
+          <option>Cancelado</option>
+        </select>
+        <button class="btn btn-primario" id="btnNuevaReparacion"><i class="fa-solid fa-plus"></i> Nueva reparación</button>
+      </div>
+
+      <div class="tarjeta" style="padding:0; overflow-x:auto;">
+        <table class="tabla-datos">
+          <thead><tr><th>N° Orden</th><th>Cliente</th><th>Equipo</th><th>Estado</th><th>Ingreso</th><th>Saldo</th><th>Atendido por</th><th>Acciones</th></tr></thead>
+          <tbody id="cuerpoTablaReparaciones">
+            <tr><td colspan="8" style="text-align:center; padding:24px; color:var(--texto-suave);">Cargando...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </main>
+    <footer class="pie-pagina">YJ Repair Manager &copy; 2026</footer>
+  </div>
+</div>
+
+<!-- Modal Nueva Reparación -->
+<div class="modal-overlay" id="modalNuevaReparacion">
+  <div class="modal-caja">
+    <div class="modal-encabezado">
+      <h2>Nueva reparación</h2>
+      <button class="modal-cerrar" id="cerrarModalNueva">&times;</button>
+    </div>
+    <form id="formNuevaReparacion">
+      <p style="font-size:13px; color:var(--texto-suave); margin-bottom:12px;">
+        Escribe la cédula del cliente: si ya está registrado, se completan sus datos automáticamente;
+        si es nuevo, simplemente diligencia sus datos y quedará registrado.
+      </p>
+      <div class="campo-formulario">
+        <label>Cédula del cliente</label>
+        <input type="text" id="campoClienteCedula" required>
+        <small id="avisoClienteEncontrado" style="display:none; color:var(--exito);">✓ Cliente ya registrado, datos cargados.</small>
+      </div>
+      <div class="campo-formulario"><label>Nombre completo</label><input type="text" id="campoClienteNombre" required></div>
+      <div class="campo-formulario"><label>Teléfono</label><input type="text" id="campoClienteTelefono"></div>
+      <div class="campo-formulario"><label>WhatsApp</label><input type="text" id="campoClienteWhatsapp"></div>
+      <div class="campo-formulario"><label>Correo</label><input type="email" id="campoClienteCorreo"></div>
+      <div class="campo-formulario"><label>Dirección</label><input type="text" id="campoClienteDireccion"></div>
+      <hr style="border:none; border-top:1px solid var(--borde); margin:16px 0;">
+      <div class="campo-formulario"><label>Tipo de equipo</label><input type="text" id="campoTipoEquipo" placeholder="Computador de escritorio, Portátil, Celular..." required></div>
+      <div class="campo-formulario"><label>Marca</label><input type="text" id="campoMarca"></div>
+      <div class="campo-formulario"><label>Modelo</label><input type="text" id="campoModelo"></div>
+      <div class="campo-formulario"><label>Serial</label><input type="text" id="campoSerial"></div>
+      <div class="campo-formulario"><label>Accesorios que deja el cliente</label><input type="text" id="campoAccesorios" placeholder="Cargador, maletín, mouse..."></div>
+      <div class="campo-formulario"><label>Observaciones <span style="color:var(--texto-suave); font-weight:400;">(opcional)</span></label><textarea id="campoObservaciones" rows="2"></textarea></div>
+      <div id="errorNuevaReparacion" style="color:var(--peligro); font-size:13px; margin-bottom:10px; display:none;"></div>
+      <button type="submit" class="btn btn-primario" style="width:100%; justify-content:center;">Registrar ingreso</button>
+    </form>
+  </div>
+</div>
+
+<!-- Modal Detalle / Ficha de la Reparación -->
+<div class="modal-overlay" id="modalDetalle">
+  <div class="modal-caja" style="max-width:720px;">
+    <div class="modal-encabezado no-imprimir">
+      <h2 id="tituloDetalle">Orden de reparación</h2>
+      <div style="display:flex; gap:8px;">
+        <button class="btn btn-secundario" id="btnImprimir" style="padding:8px 14px;"><i class="fa-solid fa-print"></i> Imprimir orden</button>
+        <a class="btn btn-secundario" id="btnDescargarOrdenPDF" style="padding:8px 14px;" href="#" target="_blank"><i class="fa-solid fa-file-pdf"></i> PDF orden</a>
+        <button class="btn btn-primario" id="btnGenerarFactura" style="padding:8px 14px;"><i class="fa-solid fa-file-invoice"></i> Generar factura</button>
+        <a class="btn btn-primario" id="btnDescargarFacturaPDF" style="padding:8px 14px;" href="#" target="_blank"><i class="fa-solid fa-file-pdf"></i> PDF factura</a>
+        <button class="modal-cerrar" id="cerrarModalDetalle">&times;</button>
+      </div>
+    </div>
+    <div id="contenidoDetalle">Cargando...</div>
+  </div>
+</div>
+
+<script src="sesion.js"></script>
+<script src="script.js"></script>
+<script src="reparaciones.js"></script>
+</body>
+</html>

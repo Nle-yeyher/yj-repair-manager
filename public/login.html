@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Iniciar sesión - YJ Repair Manager</title>
+  <link rel="stylesheet" href="estilos.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+  <style>
+    body {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      background: linear-gradient(160deg, var(--azul-oscuro), var(--azul-principal));
+    }
+    .login-caja {
+      background: var(--blanco);
+      padding: 40px;
+      border-radius: var(--radio);
+      box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+      width: 100%;
+      max-width: 380px;
+    }
+    .login-logo {
+      text-align: center;
+      margin-bottom: 28px;
+      font-size: 22px;
+      font-weight: 700;
+      color: var(--azul-oscuro);
+    }
+    .login-logo span { color: var(--azul-principal); }
+    .login-logo i { display:block; font-size: 32px; margin-bottom: 10px; color: var(--azul-principal); }
+    .login-error {
+      background: #FEE2E2;
+      color: #991B1B;
+      padding: 10px 14px;
+      border-radius: 8px;
+      font-size: 13px;
+      margin-bottom: 16px;
+      display: none;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="login-caja">
+    <div class="login-logo">
+      <i class="fa-solid fa-screwdriver-wrench"></i>
+      YJ <span>Repair</span> Manager
+    </div>
+
+    <div class="login-error" id="loginError"></div>
+
+    <form id="formLogin">
+      <div class="campo-formulario">
+        <label for="correo">Correo</label>
+        <input type="email" id="correo" required placeholder="tucorreo@ejemplo.com" autocomplete="username">
+      </div>
+      <div class="campo-formulario">
+        <label for="contrasena">Contraseña</label>
+        <input type="password" id="contrasena" required placeholder="••••••••" autocomplete="current-password">
+      </div>
+      <button type="submit" class="btn btn-primario" style="width:100%; justify-content:center;" id="btnIngresar">
+        <i class="fa-solid fa-right-to-bracket"></i> Ingresar
+      </button>
+    </form>
+  </div>
+
+  <script src="login.js"></script>
+</body>
+</html>

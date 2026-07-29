@@ -1,0 +1,20 @@
+{
+  "name": "yj-repair-manager",
+  "version": "1.0.0",
+  "description": "Sistema de administración para taller de reparación de computadores y celulares - YJ Repair Manager",
+  "main": "api/index.js",
+  "scripts": {
+    "start": "node api/index.js",
+    "dev": "node api/index.js"
+  },
+  "dependencies": {
+    "express": "^4.19.2",
+    "mysql2": "^3.10.0",
+    "jsonwebtoken": "^9.0.2",
+    "bcryptjs": "^2.4.3",
+    "cookie-parser": "^1.4.6",
+    "dotenv": "^16.4.5",
+    "cors": "^2.8.5",
+    "pdf-lib": "^1.17.1"
+  }
+}

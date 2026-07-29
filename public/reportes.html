@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Reportes - YJ Repair Manager</title>
+<link rel="stylesheet" href="estilos.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<style>.contenedor-grafica-reporte { height: 300px; margin-bottom: 24px; }</style>
+</head>
+<body>
+<div class="contenedor-app">
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-logo">YJ <span>Repair</span> Manager</div>
+    <ul class="sidebar-nav">
+      <li><a href="dashboard.html"><i class="fa-solid fa-gauge"></i> Dashboard</a></li>
+      <li><a href="clientes.html"><i class="fa-solid fa-users"></i> Clientes</a></li>
+      <li><a href="reparaciones.html"><i class="fa-solid fa-screwdriver-wrench"></i> Reparaciones</a></li>
+      <li><a href="servicios.html"><i class="fa-solid fa-list-check"></i> Catálogo de Servicios</a></li>
+      <li><a href="facturacion.html"><i class="fa-solid fa-file-invoice-dollar"></i> Facturación y Pagos</a></li>
+      <li class="solo-admin"><a href="reportes.html" class="activo"><i class="fa-solid fa-chart-column"></i> Reportes</a></li>
+      <li class="solo-admin"><a href="configuracion.html"><i class="fa-solid fa-gear"></i> Configuración</a></li>
+    <li class="solo-admin"><a href="empleados.html"><i class="fa-solid fa-user-gear"></i> Empleados</a></li>
+      <li class="solo-admin"><a href="accesos.html"><i class="fa-solid fa-right-to-bracket"></i> Accesos</a></li>
+
+    </ul>
+    <div class="sidebar-footer"><a href="#" id="btnCerrarSesion"><i class="fa-solid fa-right-from-bracket"></i> Cerrar sesión</a></div>
+  </aside>
+
+  <div class="contenido-principal">
+    <header class="encabezado">
+      <div style="display:flex; align-items:center; gap:14px;">
+        <button class="btn-menu-movil" id="btnMenuMovil"><i class="fa-solid fa-bars"></i></button>
+        <h1>Reportes</h1>
+      </div>
+      <div class="usuario-actual">
+        <span id="nombreUsuarioActual">Cargando...</span>
+        <span class="rol-badge" id="rolUsuarioActual">--</span>
+      </div>
+    </header>
+
+    <main class="area-contenido">
+      <div id="avisoSinPermisoReportes" style="display:none;" class="tarjeta">
+        <p style="color:var(--peligro);">No tienes permisos para ver esta sección. Solo los administradores pueden acceder a Reportes.</p>
+      </div>
+
+      <div id="contenidoReportes" style="display:none;">
+        <div class="tarjeta" style="margin-bottom:24px;">
+          <h2 style="font-size:16px; color:var(--azul-oscuro); margin-bottom:16px;">Ingresos de los últimos 6 meses</h2>
+          <div class="contenedor-grafica-reporte"><canvas id="graficaIngresos"></canvas></div>
+        </div>
+
+        <div class="tarjeta">
+          <h2 style="font-size:16px; color:var(--azul-oscuro); margin-bottom:16px;">Reparaciones por estado</h2>
+          <div class="contenedor-grafica-reporte"><canvas id="graficaEstados"></canvas></div>
+        </div>
+      </div>
+    </main>
+    <footer class="pie-pagina">YJ Repair Manager &copy; 2026</footer>
+  </div>
+</div>
+
+<script src="sesion.js"></script>
+<script src="script.js"></script>
+<script src="reportes.js"></script>
+</body>
+</html>

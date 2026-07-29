@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Factura - YJ Repair Manager</title>
+<link rel="stylesheet" href="estilos.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+<style>
+  body { background: var(--fondo); padding: 24px; }
+  .barra-acciones {
+    max-width: 720px;
+    margin: 0 auto 16px auto;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .factura-hoja {
+    max-width: 720px;
+    margin: 0 auto;
+    background: var(--blanco);
+    border-radius: var(--radio);
+    box-shadow: var(--sombra);
+    padding: 40px;
+  }
+  .factura-encabezado {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    border-bottom: 2px solid var(--azul-principal);
+    padding-bottom: 20px;
+    margin-bottom: 24px;
+  }
+  .factura-negocio h1 { font-size: 22px; color: var(--azul-oscuro); margin-bottom: 4px; }
+  .factura-negocio p { font-size: 13px; color: var(--texto-suave); }
+  .factura-numero { text-align: right; }
+  .factura-numero .etiqueta { font-size: 12px; color: var(--texto-suave); text-transform: uppercase; }
+  .factura-numero .numero { font-size: 20px; font-weight: 700; color: var(--azul-principal); }
+  .factura-datos {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    margin-bottom: 24px;
+    font-size: 14px;
+  }
+  .factura-datos .bloque h3 { font-size: 12px; text-transform: uppercase; color: var(--texto-suave); margin-bottom: 6px; }
+  .factura-totales {
+    margin-top: 16px;
+    margin-left: auto;
+    width: 280px;
+  }
+  .factura-totales .fila { display: flex; justify-content: space-between; padding: 6px 0; font-size: 14px; }
+  .factura-totales .fila.total { border-top: 2px solid var(--azul-oscuro); font-size: 18px; font-weight: 700; color: var(--azul-oscuro); padding-top: 10px; margin-top: 6px; }
+  .factura-totales .fila.saldo { color: var(--peligro); font-weight: 700; }
+  .factura-pie { margin-top: 32px; padding-top: 16px; border-top: 1px solid var(--borde); font-size: 12px; color: var(--texto-suave); }
+  .factura-firmas { display: flex; justify-content: space-between; margin-top: 50px; }
+  .factura-firmas div { width: 45%; text-align: center; border-top: 1px solid var(--texto-suave); padding-top: 6px; font-size: 12px; color: var(--texto-suave); }
+
+  @media print {
+    body { background: var(--blanco); padding: 0; }
+    .no-imprimir { display: none !important; }
+    .factura-hoja { box-shadow: none; max-width: 100%; }
+  }
+</style>
+</head>
+<body>
+
+  <div class="barra-acciones no-imprimir">
+    <button class="btn btn-secundario" onclick="window.close(); history.back();"><i class="fa-solid fa-arrow-left"></i> Volver</button>
+    <button class="btn btn-primario" onclick="window.print()"><i class="fa-solid fa-print"></i> Imprimir / Guardar como PDF</button>
+    <a class="btn btn-primario" id="btnDescargarFacturaPDF" href="#" target="_blank"><i class="fa-solid fa-file-pdf"></i> Descargar PDF</a>
+  </div>
+
+  <div class="factura-hoja" id="hojaFactura">
+    Cargando factura...
+  </div>
+
+  <script src="sesion.js"></script>
+  <script src="factura.js"></script>
+</body>
+</html>

@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>YJ Repair Manager</title>
+  <link rel="stylesheet" href="estilos.css">
+  <style>
+    body {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      background: linear-gradient(160deg, var(--azul-oscuro), var(--azul-principal));
+      color: #fff;
+      font-family: inherit;
+    }
+  </style>
+</head>
+<body>
+  <p>Cargando YJ Repair Manager...</p>
+
+  <script>
+    // La raíz del sitio siempre lleva al login.
+    // Es el login (tras ingresar usuario y contraseña) el que decide
+    // a dónde entrar según el rol: administrador o empleado.
+    window.location.href = 'login.html';
+  </script>
+</body>
+</html>

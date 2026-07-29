@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Clientes - YJ Repair Manager</title>
+<link rel="stylesheet" href="estilos.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+</head>
+<body>
+<div class="contenedor-app">
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-logo">YJ <span>Repair</span> Manager</div>
+    <ul class="sidebar-nav">
+      <li><a href="dashboard.html"><i class="fa-solid fa-gauge"></i> Dashboard</a></li>
+      <li><a href="clientes.html" class="activo"><i class="fa-solid fa-users"></i> Clientes</a></li>
+      <li><a href="reparaciones.html"><i class="fa-solid fa-screwdriver-wrench"></i> Reparaciones</a></li>
+      <li><a href="servicios.html"><i class="fa-solid fa-list-check"></i> Catálogo de Servicios</a></li>
+      <li><a href="facturacion.html"><i class="fa-solid fa-file-invoice-dollar"></i> Facturación y Pagos</a></li>
+      <li class="solo-admin"><a href="reportes.html"><i class="fa-solid fa-chart-column"></i> Reportes</a></li>
+      <li class="solo-admin"><a href="configuracion.html"><i class="fa-solid fa-gear"></i> Configuración</a></li>
+    <li class="solo-admin"><a href="empleados.html"><i class="fa-solid fa-user-gear"></i> Empleados</a></li>
+      <li class="solo-admin"><a href="accesos.html"><i class="fa-solid fa-right-to-bracket"></i> Accesos</a></li>
+
+    </ul>
+    <div class="sidebar-footer"><a href="#" id="btnCerrarSesion"><i class="fa-solid fa-right-from-bracket"></i> Cerrar sesión</a></div>
+  </aside>
+
+  <div class="contenido-principal">
+    <header class="encabezado">
+      <div style="display:flex; align-items:center; gap:14px;">
+        <button class="btn-menu-movil" id="btnMenuMovil"><i class="fa-solid fa-bars"></i></button>
+        <h1>Clientes</h1>
+      </div>
+      <div class="usuario-actual">
+        <span id="nombreUsuarioActual">Cargando...</span>
+        <span class="rol-badge" id="rolUsuarioActual">--</span>
+      </div>
+    </header>
+
+    <main class="area-contenido">
+      <div class="tarjeta" style="margin-bottom:20px; display:flex; gap:12px; flex-wrap:wrap; align-items:center;">
+        <input type="text" id="inputBuscar" placeholder="Buscar por nombre o cédula..." style="flex:1; min-width:220px; padding:10px 12px; border:1px solid var(--borde); border-radius:8px;">
+        <button class="btn btn-primario" id="btnNuevoCliente"><i class="fa-solid fa-plus"></i> Nuevo cliente</button>
+      </div>
+
+      <div class="tarjeta" style="padding:0; overflow-x:auto;">
+        <table class="tabla-datos">
+          <thead>
+            <tr>
+              <th>Nombre</th><th>Cédula</th><th>Teléfono</th><th>WhatsApp</th><th>Correo</th><th>Acciones</th>
+            </tr>
+          </thead>
+          <tbody id="cuerpoTablaClientes">
+            <tr><td colspan="6" style="text-align:center; color:var(--texto-suave); padding:24px;">Cargando...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </main>
+    <footer class="pie-pagina">YJ Repair Manager &copy; 2026</footer>
+  </div>
+</div>
+
+<!-- Modal Crear/Editar Cliente -->
+<div class="modal-overlay" id="modalCliente">
+  <div class="modal-caja">
+    <div class="modal-encabezado">
+      <h2 id="tituloModalCliente">Nuevo cliente</h2>
+      <button class="modal-cerrar" id="cerrarModalCliente">&times;</button>
+    </div>
+    <form id="formCliente">
+      <input type="hidden" id="clienteId">
+      <div class="campo-formulario"><label>Nombre completo</label><input type="text" id="campoNombre" required></div>
+      <div class="campo-formulario"><label>Cédula</label><input type="text" id="campoCedula" required></div>
+      <div class="campo-formulario"><label>Teléfono</label><input type="text" id="campoTelefono"></div>
+      <div class="campo-formulario"><label>WhatsApp</label><input type="text" id="campoWhatsapp"></div>
+      <div class="campo-formulario"><label>Correo</label><input type="email" id="campoCorreo"></div>
+      <div class="campo-formulario"><label>Dirección</label><input type="text" id="campoDireccion"></div>
+      <div id="errorCliente" style="color:var(--peligro); font-size:13px; margin-bottom:10px; display:none;"></div>
+      <button type="submit" class="btn btn-primario" style="width:100%; justify-content:center;">Guardar cliente</button>
+    </form>
+  </div>
+</div>
+
+<!-- Modal Ver Historial -->
+<div class="modal-overlay" id="modalHistorial">
+  <div class="modal-caja" style="max-width:640px;">
+    <div class="modal-encabezado">
+      <h2 id="tituloHistorial">Historial del cliente</h2>
+      <button class="modal-cerrar" id="cerrarModalHistorial">&times;</button>
+    </div>
+    <div id="contenidoHistorial"></div>
+  </div>
+</div>
+
+<script src="sesion.js"></script>
+<script src="script.js"></script>
+<script src="clientes.js"></script>
+</body>
+</html>
