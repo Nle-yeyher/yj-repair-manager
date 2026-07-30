@@ -10,6 +10,7 @@ const jwt = require('jsonwebtoken');
 const bcrypt = require('bcryptjs');
 const pool = require('./db');
 const { generarOrdenPDF, generarFacturaPDF } = require('./pdf');
+const { enviarCorreo } = require('./email');
 
 const app = express();
 const JWT_SECRET = process.env.JWT_SECRET;
@@ -512,14 +513,80 @@ app.post('/api/reparaciones', verificarSesion, soloEmpleado, async (req, res) =>
   }
 });
 
+// Envía un correo al cliente cuando su reparación pasa a Reparado o Entregado.
+// Si el cliente no tiene correo registrado, simplemente no se envía nada (no es un error).
+async function notificarClienteCorreo(reparacionId, estado) {
+  const [[info]] = await pool.query(
+    `SELECT r.numero_orden, r.tipo_equipo, r.marca, r.modelo,
+            c.nombre AS cliente_nombre, c.correo AS cliente_correo
+     FROM reparaciones r JOIN clientes c ON c.id = r.cliente_id
+     WHERE r.id = ?`,
+    [reparacionId]
+  );
+  if (!info || !info.cliente_correo) return;
+
+  const [[negocio]] = await pool.query('SELECT nombre_negocio, telefono, direccion FROM configuracion WHERE id = 1');
+  const nombreNegocio = negocio?.nombre_negocio || 'YJ Repair Manager';
+  const equipo = `${info.tipo_equipo}${info.marca ? ' ' + info.marca : ''}${info.modelo ? ' ' + info.modelo : ''}`;
+  const situacion = estado === 'Entregado' ? 'fue entregado' : 'ya está listo para recoger';
+
+  const asunto = `Tu equipo ${situacion} — Orden ${info.numero_orden}`;
+  const html = `
+    <div style="font-family: Arial, sans-serif; max-width: 480px; margin: 0 auto; color: #1F2937;">
+      <h2 style="color: #1E3A8A; margin-bottom: 4px;">${nombreNegocio}</h2>
+      <p>Hola ${info.cliente_nombre},</p>
+      <p>Tu equipo <strong>${equipo}</strong> (orden <strong>${info.numero_orden}</strong>) ${situacion}.</p>
+      ${estado === 'Reparado' ? '<p>Puedes pasar a recogerlo cuando quieras.</p>' : '<p>¡Gracias por confiar en nosotros!</p>'}
+      ${negocio?.direccion || negocio?.telefono ? `
+        <p style="color:#6B7280; font-size:13px; margin-top:20px; border-top:1px solid #E5E7EB; padding-top:10px;">
+          ${negocio?.direccion || ''}${negocio?.direccion && negocio?.telefono ? ' · ' : ''}${negocio?.telefono ? 'Tel: ' + negocio.telefono : ''}
+        </p>` : ''}
+    </div>
+  `;
+
+  await enviarCorreo({ destinatario: info.cliente_correo, asunto, html });
+}
+
 app.put('/api/reparaciones/:id', verificarSesion, async (req, res) => {
   const { tipo_equipo, marca, modelo, serial, accesorios, estado, observaciones, fecha_entrega } = req.body;
+
+  // Actualización parcial: solo se tocan los campos que realmente llegaron
+  // en la petición, para no borrar datos existentes (ej: al solo cambiar el estado).
+  const campos = [];
+  const valores = [];
+  const agregarCampo = (columna, valor) => {
+    if (valor !== undefined) {
+      campos.push(`${columna} = ?`);
+      valores.push(valor === '' ? null : valor);
+    }
+  };
+
+  agregarCampo('tipo_equipo', tipo_equipo);
+  agregarCampo('marca', marca);
+  agregarCampo('modelo', modelo);
+  agregarCampo('serial', serial);
+  agregarCampo('accesorios', accesorios);
+  agregarCampo('estado', estado);
+  agregarCampo('observaciones', observaciones);
+  agregarCampo('fecha_entrega', fecha_entrega);
+
+  if (campos.length === 0) {
+    return res.status(400).json({ error: 'No se enviaron campos para actualizar' });
+  }
+
   try {
-    await pool.query(
-      `UPDATE reparaciones SET tipo_equipo=?, marca=?, modelo=?, serial=?, accesorios=?, estado=?, observaciones=?, fecha_entrega=?
-       WHERE id=?`,
-      [tipo_equipo, marca || null, modelo || null, serial || null, accesorios || null, estado, observaciones || null, fecha_entrega || null, req.params.id]
-    );
+    valores.push(req.params.id);
+    await pool.query(`UPDATE reparaciones SET ${campos.join(', ')} WHERE id = ?`, valores);
+
+    // Si el estado quedó en Reparado o Entregado, se notifica al cliente por correo.
+    // No se espera la respuesta del correo para no demorar la actualización del estado;
+    // si falla el envío, solo queda registrado en los logs del servidor.
+    if (estado === 'Reparado' || estado === 'Entregado') {
+      notificarClienteCorreo(req.params.id, estado).catch((err) => {
+        console.error('No se pudo enviar la notificación por correo:', err.message);
+      });
+    }
+
     res.json({ mensaje: 'Reparación actualizada correctamente' });
   } catch (error) {
     console.error(error);
