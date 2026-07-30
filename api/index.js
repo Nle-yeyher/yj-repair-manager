@@ -727,6 +727,83 @@ app.get('/api/reportes/estados', verificarSesion, soloAdministrador, async (req,
   }
 });
 
+// Ingresos totales abonados, agrupados por el empleado que registró cada pago
+app.get('/api/reportes/ingresos-por-empleado', verificarSesion, soloAdministrador, async (req, res) => {
+  try {
+    const [filas] = await pool.query(
+      `SELECT u.nombre, COALESCE(SUM(p.monto), 0) AS total, COUNT(p.id) AS cantidad_pagos
+       FROM usuarios u
+       LEFT JOIN pagos p ON p.usuario_id = u.id
+       WHERE u.rol = 'empleado'
+       GROUP BY u.id, u.nombre
+       ORDER BY total DESC`
+    );
+    res.json(filas);
+  } catch (error) {
+    console.error(error);
+    res.status(500).json({ error: 'Error del servidor' });
+  }
+});
+
+// Reparaciones agrupadas por tipo de equipo y por marca más común
+app.get('/api/reportes/equipos', verificarSesion, soloAdministrador, async (req, res) => {
+  try {
+    const [porTipo] = await pool.query(
+      `SELECT tipo_equipo, COUNT(*) AS cantidad FROM reparaciones GROUP BY tipo_equipo ORDER BY cantidad DESC`
+    );
+    const [porMarca] = await pool.query(
+      `SELECT marca, COUNT(*) AS cantidad FROM reparaciones
+       WHERE marca IS NOT NULL AND marca != ''
+       GROUP BY marca ORDER BY cantidad DESC LIMIT 8`
+    );
+    res.json({ porTipo, porMarca });
+  } catch (error) {
+    console.error(error);
+    res.status(500).json({ error: 'Error del servidor' });
+  }
+});
+
+// Servicios que más ingresos generan (no solo los más vendidos en cantidad)
+app.get('/api/reportes/servicios-rentables', verificarSesion, soloAdministrador, async (req, res) => {
+  try {
+    const [filas] = await pool.query(
+      `SELECT nombre_servicio AS nombre,
+              SUM(precio_cobrado * cantidad) AS ingresos,
+              SUM(cantidad) AS veces_vendido
+       FROM detalle_reparacion
+       GROUP BY nombre_servicio
+       ORDER BY ingresos DESC
+       LIMIT 8`
+    );
+    res.json(filas);
+  } catch (error) {
+    console.error(error);
+    res.status(500).json({ error: 'Error del servidor' });
+  }
+});
+
+// Tiempo promedio de reparación (días entre ingreso y entrega), general y por tipo de equipo
+app.get('/api/reportes/tiempo-promedio', verificarSesion, soloAdministrador, async (req, res) => {
+  try {
+    const [[general]] = await pool.query(
+      `SELECT ROUND(AVG(DATEDIFF(fecha_entrega, fecha_ingreso)), 1) AS promedio_dias
+       FROM reparaciones
+       WHERE estado = 'Entregado' AND fecha_entrega IS NOT NULL`
+    );
+    const [porTipo] = await pool.query(
+      `SELECT tipo_equipo, ROUND(AVG(DATEDIFF(fecha_entrega, fecha_ingreso)), 1) AS promedio_dias
+       FROM reparaciones
+       WHERE estado = 'Entregado' AND fecha_entrega IS NOT NULL
+       GROUP BY tipo_equipo
+       ORDER BY promedio_dias DESC`
+    );
+    res.json({ promedioDias: general.promedio_dias || 0, porTipo });
+  } catch (error) {
+    console.error(error);
+    res.status(500).json({ error: 'Error del servidor' });
+  }
+});
+
 module.exports = app;
 
 // Permite correr el servidor localmente con "npm run dev"
