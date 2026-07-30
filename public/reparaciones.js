@@ -28,6 +28,17 @@ async function cargarReparaciones() {
   if (buscar) params.set('buscar', buscar);
   if (estado) params.set('estado', estado);
 
+  const fechaDesde = document.getElementById('filtroFechaDesde')?.value;
+  const fechaHasta = document.getElementById('filtroFechaHasta')?.value;
+  const tipoEquipo = document.getElementById('filtroTipoEquipo')?.value.trim();
+  const saldo = document.getElementById('filtroSaldo')?.value;
+  const empleado = document.getElementById('filtroEmpleado')?.value;
+  if (fechaDesde) params.set('fecha_desde', fechaDesde);
+  if (fechaHasta) params.set('fecha_hasta', fechaHasta);
+  if (tipoEquipo) params.set('tipo_equipo', tipoEquipo);
+  if (saldo) params.set('saldo', saldo);
+  if (empleado) params.set('usuario_id', empleado);
+
   try {
     const respuesta = await fetch(`/api/reparaciones?${params}`, { credentials: 'include' });
     const lista = await respuesta.json();
@@ -111,7 +122,7 @@ async function pintarDetalle() {
   const idsYaAgregados = new Set(detalle.map(d => d.servicio_id));
   const checklistServicios = serviciosActivosCache.map(s => `
     <label style="display:flex; align-items:center; gap:8px; padding:8px 10px; border:1px solid var(--borde); border-radius:8px; ${idsYaAgregados.has(s.id) ? 'opacity:0.5;' : 'cursor:pointer;'}">
-      <input type="checkbox" class="check-servicio" value="${s.id}" data-precio="${s.precio}" data-nombre="${s.nombre}" ${idsYaAgregados.has(s.id) ? 'disabled' : ''} onchange="actualizarTotalSeleccion()">
+      <input type="checkbox" class="check-servicio" value="${s.id}" data-nombre="${s.nombre}" ${idsYaAgregados.has(s.id) ? 'disabled' : ''}>
       <span style="flex:1;">${s.nombre}</span>
       <span style="color:var(--texto-suave); font-size:13px;">${pesos(s.precio)}</span>
     </label>
@@ -182,10 +193,6 @@ async function pintarDetalle() {
         <div style="display:flex; flex-direction:column; gap:6px; margin-bottom:12px; max-height:220px; overflow-y:auto;">
           ${checklistServicios}
         </div>
-        <div style="display:flex; justify-content:space-between; align-items:center; background:var(--azul-claro); border-radius:8px; padding:10px 14px; margin-bottom:12px;">
-          <span style="font-size:13px; color:var(--azul-oscuro);">Total de lo seleccionado:</span>
-          <span id="totalSeleccionActual" style="font-size:16px; font-weight:700; color:var(--azul-oscuro);">$0</span>
-        </div>
         <div style="display:flex; justify-content:flex-end; margin-bottom:24px;">
           <button class="btn btn-primario" onclick="agregarServiciosSeleccionados()"><i class="fa-solid fa-check"></i> Añadir a la factura</button>
         </div>
@@ -214,15 +221,6 @@ async function guardarEstado() {
   });
   pintarDetalle();
   cargarReparaciones();
-}
-
-// Suma en vivo los precios de los servicios marcados en el checklist,
-// sin necesidad de guardar todavía (solo retroalimentación visual).
-function actualizarTotalSeleccion() {
-  const total = Array.from(document.querySelectorAll('.check-servicio:checked'))
-    .reduce((suma, chk) => suma + Number(chk.dataset.precio || 0), 0);
-  const elemento = document.getElementById('totalSeleccionActual');
-  if (elemento) elemento.textContent = pesos(total);
 }
 
 // Agrega TODOS los servicios marcados en el checklist de una sola vez
@@ -269,6 +267,21 @@ async function registrarAbono() {
   cargarReparaciones();
 }
 
+// Carga la lista de empleados para el filtro "Atendido por" (solo admin)
+async function cargarEmpleadosFiltro() {
+  const select = document.getElementById('filtroEmpleado');
+  if (!select) return;
+  try {
+    const respuesta = await fetch('/api/usuarios', { credentials: 'include' });
+    if (!respuesta.ok) return;
+    const usuarios = await respuesta.json();
+    select.innerHTML = '<option value="">Todos los empleados</option>' +
+      usuarios.map(u => `<option value="${u.id}">${u.nombre}</option>`).join('');
+  } catch (error) {
+    // Si falla, se deja solo la opción "Todos"
+  }
+}
+
 document.addEventListener('DOMContentLoaded', async () => {
   usuarioActualGlobalRep = await protegerPagina();
 
@@ -281,6 +294,7 @@ document.addEventListener('DOMContentLoaded', async () => {
 
   if (usuarioActualGlobalRep && usuarioActualGlobalRep.rol === 'administrador') {
     document.getElementById('btnNuevaReparacion').style.display = 'none';
+    cargarEmpleadosFiltro();
   }
 
   const idURL = new URLSearchParams(window.location.search).get('id');
@@ -288,6 +302,20 @@ document.addEventListener('DOMContentLoaded', async () => {
 
   document.getElementById('inputBuscarRep').addEventListener('input', cargarReparaciones);
   document.getElementById('filtroEstado').addEventListener('change', cargarReparaciones);
+
+  document.getElementById('btnToggleFiltros').addEventListener('click', () => {
+    const panel = document.getElementById('panelFiltrosAvanzados');
+    panel.style.display = panel.style.display === 'none' ? 'block' : 'none';
+  });
+  document.getElementById('btnAplicarFiltros').addEventListener('click', cargarReparaciones);
+  document.getElementById('btnLimpiarFiltros').addEventListener('click', () => {
+    document.getElementById('filtroFechaDesde').value = '';
+    document.getElementById('filtroFechaHasta').value = '';
+    document.getElementById('filtroTipoEquipo').value = '';
+    document.getElementById('filtroSaldo').value = '';
+    if (document.getElementById('filtroEmpleado')) document.getElementById('filtroEmpleado').value = '';
+    cargarReparaciones();
+  });
 
   document.getElementById('btnNuevaReparacion').addEventListener('click', () => {
     document.getElementById('formNuevaReparacion').reset();

@@ -51,7 +51,41 @@
           <option>Entregado</option>
           <option>Cancelado</option>
         </select>
+        <button class="btn btn-secundario" id="btnToggleFiltros"><i class="fa-solid fa-sliders"></i> Filtros avanzados</button>
         <button class="btn btn-primario" id="btnNuevaReparacion"><i class="fa-solid fa-plus"></i> Nueva reparación</button>
+      </div>
+
+      <div class="tarjeta" id="panelFiltrosAvanzados" style="display:none; margin-bottom:20px;">
+        <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(180px, 1fr)); gap:14px;">
+          <div class="campo-formulario" style="margin-bottom:0;">
+            <label>Fecha de ingreso desde</label>
+            <input type="date" id="filtroFechaDesde">
+          </div>
+          <div class="campo-formulario" style="margin-bottom:0;">
+            <label>Fecha de ingreso hasta</label>
+            <input type="date" id="filtroFechaHasta">
+          </div>
+          <div class="campo-formulario" style="margin-bottom:0;">
+            <label>Tipo de equipo</label>
+            <input type="text" id="filtroTipoEquipo" placeholder="Portátil, celular...">
+          </div>
+          <div class="campo-formulario" style="margin-bottom:0;">
+            <label>Estado de saldo</label>
+            <select id="filtroSaldo">
+              <option value="">Todos</option>
+              <option value="pendiente">Con saldo pendiente</option>
+              <option value="pagado">Pagado por completo</option>
+            </select>
+          </div>
+          <div class="campo-formulario solo-admin" style="margin-bottom:0;">
+            <label>Atendido por</label>
+            <select id="filtroEmpleado"><option value="">Todos los empleados</option></select>
+          </div>
+        </div>
+        <div style="display:flex; justify-content:flex-end; gap:10px; margin-top:14px;">
+          <button class="btn btn-secundario" id="btnLimpiarFiltros">Limpiar filtros</button>
+          <button class="btn btn-primario" id="btnAplicarFiltros">Aplicar filtros</button>
+        </div>
       </div>
 
       <div class="tarjeta" style="padding:0; overflow-x:auto;">

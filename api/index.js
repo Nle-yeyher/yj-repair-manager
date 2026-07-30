@@ -376,7 +376,7 @@ app.delete('/api/servicios/:id', verificarSesion, soloAdministrador, async (req,
 // ============================================
 app.get('/api/reparaciones', verificarSesion, async (req, res) => {
   try {
-    const { estado, buscar } = req.query;
+    const { estado, buscar, fecha_desde, fecha_hasta, tipo_equipo, usuario_id, saldo } = req.query;
     let condiciones = [];
     let valores = [];
 
@@ -387,6 +387,27 @@ app.get('/api/reparaciones', verificarSesion, async (req, res) => {
     if (buscar) {
       condiciones.push('(r.numero_orden LIKE ? OR c.nombre LIKE ? OR c.cedula LIKE ?)');
       valores.push(`%${buscar}%`, `%${buscar}%`, `%${buscar}%`);
+    }
+    if (fecha_desde) {
+      condiciones.push('DATE(r.fecha_ingreso) >= ?');
+      valores.push(fecha_desde);
+    }
+    if (fecha_hasta) {
+      condiciones.push('DATE(r.fecha_ingreso) <= ?');
+      valores.push(fecha_hasta);
+    }
+    if (tipo_equipo) {
+      condiciones.push('r.tipo_equipo LIKE ?');
+      valores.push(`%${tipo_equipo}%`);
+    }
+    if (usuario_id) {
+      condiciones.push('r.usuario_id = ?');
+      valores.push(usuario_id);
+    }
+    if (saldo === 'pendiente') {
+      condiciones.push('r.saldo > 0');
+    } else if (saldo === 'pagado') {
+      condiciones.push('r.saldo <= 0 AND r.total > 0');
     }
 
     const where = condiciones.length ? `WHERE ${condiciones.join(' AND ')}` : '';
